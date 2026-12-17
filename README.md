@@ -107,14 +107,3 @@ Sends a `remove-ride-notification` event to the specified drivers.
 | Server → client | `remove-ride-notification` | `{ "rideId": "...", "timestamp": "..." }` |
 | Client → server | `disconnect` | Removes the driver's socket mapping from Redis |
 
-## Integration
-
-The companion ride-matching API posts nearby driver IDs and ride details to `http://localhost:3001/api/notify-drivers`. Driver clients should register with `driver-login` after authenticating with that API, then listen for the ride notification events above.
-
-## Production considerations
-
-The current Socket.IO CORS configuration allows any origin, and the notification HTTP routes do not implement authentication. Before exposing this service publicly, restrict allowed origins and protect the API routes so only trusted backend services can trigger notifications. Configure Redis access and networking securely as well.
-
-## Resume-ready project summary
-
-> Built a real-time ride-notification service with Node.js, Express, Socket.IO, and Redis. Implemented driver socket registration and lookup, targeted ride-request delivery and cancellation events, plus HTTP endpoints that report delivery results for integration with a ride-matching backend.
