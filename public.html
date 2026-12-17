@@ -199,8 +199,6 @@
                 }
             }
 
-            let token = null;
-
             async function login() {
                 const email = document.getElementById('email').value;
                 const password = document.getElementById('password').value;
@@ -242,17 +240,27 @@
             async function confirmRide(bookingId) {
 
                 try {
-                    const response = await fetch('http://localhost:4000/api/driver/confirm', {
+                    const response = await fetch('http://localhost:3000/api/v1/driver/confirm', {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${token}`
+                            'Content-Type': 'application/json'
                         },
+                        credentials: 'include',
                         body: JSON.stringify({ bookingId })
                     });
 
                     if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
+                        const errorBody = await response.text();
+                        let errorMessage = `HTTP error! status: ${response.status}`;
+                        if (errorBody) {
+                            try {
+                                errorMessage =
+                                    JSON.parse(errorBody).message || errorBody;
+                            } catch {
+                                errorMessage = errorBody;
+                            }
+                        }
+                        throw new Error(errorMessage);
                     }
 
                     const data = await response.json();
